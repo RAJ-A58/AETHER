@@ -1,9 +1,9 @@
-# Gamma.app Exact Master Prompt: DhvaniPay (Offline Sound-Wave Payment Terminal)
-### (Formatted Exactly as the AETHER Final Presentation Deck)
+# Gamma.app Exact Master Prompt: DhvaniPay (Fail-Proof v2 Edition)
+### Updated for Extended Deadline (Dec 15) — Addresses Feature Phone Speaker Limits, Cross-Merchant Double-Spend, Flash Wear & Walk-In Users
 
 ---
 
-# Presentation: DhvaniPay — Offline Ultrasonic Biometric CBDC (e₹) Micro-POS
+# Presentation: DhvaniPay — Offline Dual-Band Acoustic & Biometric CBDC (e₹) Micro-POS
 # Track: SciX India Hackathon · Stage 1 · Engineering Track (Smart Systems & Devices)
 # Innovation Partner: CiiA · Target Grand Finale: CiiA-6 National Science Exhibition, Nehru Science Centre, Worli, Mumbai
 # Format: Exactly 8 Cards · Text Density: Detailed · Theme: Obsidian / FinTech Dark (Emerald Green & Cyan Accents)
@@ -12,14 +12,14 @@
 
 ### Slide 1: Title & Hero Card
 - **Header Badge:** SCIX INDIA HACKATHON · STAGE 1 · ENGINEERING TRACK
-- **Title:** DhvaniPay: Offline Ultrasonic Biometric CBDC (e₹) Micro-POS
+- **Title:** DhvaniPay: Offline Acoustic & Biometric CBDC (e₹) Micro-POS
 - **Subtitle:** A Zero-Internet Digital Rupee Payment & Biometric Authentication Terminal for 25 Crore Feature Phones
 - **Category Badge:** CATEGORY: ENGINEERING (SMART SYSTEMS, ELECTRONICS & FINTECH DEVICES)
 - **4 Stat Callout Cards (Horizontal 4-Column Layout):**
   - **₹1,929** | HARDWARE BOM | Ultra-frugal standalone micro-POS testbed
-  - **18–20 kHz** | NEAR-ULTRASOUND AUDIO | Zero cellular data, zero Wi-Fi, zero Bluetooth needed
-  - **Zero-Trust** | HARDWARE ODOMETER | Monotonic flash double-spend immunity in silicon
-  - **25 Crore** | FEATURE PHONES | Full financial inclusion for ₹1,000 keypad devices
+  - **Dual-Band** | 18–20 kHz + 3.5 kHz | Works on smartphones & ₹1,000 keypad speakers
+  - **3-Layer** | ANTI-DOUBLE-SPEND | Hardware odometer + offline cap + biometric ID
+  - **25 Crore** | FEATURE PHONES | Full financial inclusion with zero internet needed
 - **Team Footer Tag:** [DEADCODE | RAJ PATIL , NAKUL YAWALKAR , SOUMIK DAS , LAKSH KACHURE | VISVESVARAYA NATIONAL INSTITUTE OF TECHNOLOGY (VNIT NAGPUR)]
 
 ---
@@ -33,9 +33,9 @@
     - *Keypad phones lack cameras & NFC chips:* Over 25 crore Indians use ₹1,000 basic keypad feature phones (JioBharat, Nokia 105). They have no multi-megapixel cameras to scan QR codes and no NFC chips for tap-to-pay.
     - *Complete Exclusion:* 250+ million citizens remain stranded in a cash-only economy, unable to access modern digital banking or government direct benefit transfers.
   - **RURAL TOWER DROP & DOUBLE-SPEND FRAUD**
-    - *Network congestion in village mandis:* In rural weekly markets, cellular towers become overloaded, causing over 38% of digital UPI payments to freeze or time out.
-    - *The Offline Cash Paradox:* Without a real-time bank connection, a dishonest user can copy an encrypted digital token and spend the same ₹500 at three different village shops before the bank detects it.
-- **Source Footer Citation:** SOURCE: RESERVE BANK OF INDIA (RBI) REPORT ON CURRENCY & FINANCE; NPCI UPI TRANSACTION METRICS & RURAL NETWORK DROP SURVEYS; TRAI TELECOM SUBSCRIPTION DATA ON FEATURE PHONE BASE (FY 2024–25).
+    - *Network congestion in village mandis:* In rural weekly markets, cellular towers become overloaded, causing 30–40% of digital UPI payments to freeze or time out.
+    - *The Offline Cash Paradox:* Without a real-time bank connection, a dishonest user can replay a payment token or spend the same ₹500 across two offline shops before the bank detects it.
+- **Source Footer Citation:** SOURCE: RESERVE BANK OF INDIA (RBI) REPORT ON CURRENCY & FINANCE (FY 2023–24); NPCI UPI RURAL FAILURE METRICS; TRAI TELECOM SUBSCRIPTION DATA ON FEATURE PHONE BASE (2024).
 
 ---
 
@@ -52,60 +52,60 @@
     - *Voice alert only + monthly fees:* Merchant soundboxes only announce payment confirmations aloud; they cannot originate payments or receive offline funds.
     - *Failure Mode:* Demands an active 4G SIM card and bank uptime, while burdening small shopkeepers with a recurring ₹125/month rental fee.
     - *Limitation:* Not an offline transceiver.
-  - **CONTACTLESS NFC CARDS & POS**
-    - *Expensive terminals & no phone support:* Tap-and-pay requires ₹8,000–₹12,000 commercial POS machines, and 0% of budget Indian feature phones contain NFC chips.
-    - *Failure Mode:* Extreme capital cost for small Kirana stores; completely inaccessible for 25 crore keypad phone owners.
-    - *Limitation:* Prohibitive hardware cost.
-- **Bottom Callout Banner:** The Indian payment market is trapped between fragile cloud-dependent QR codes and expensive NFC banking terminals.
+  - **CONTACTLESS NFC & SIM-SE PILOTS**
+    - *Expensive terminals or SIM swaps:* Tap-and-pay requires ₹8,000–₹12,000 POS machines, while Secure-Element SIM pilots require ₹500+ telecom SIM upgrades.
+    - *Failure Mode:* Extreme capital cost for small Kirana stores; 0% of budget Indian feature phones contain NFC chips.
+    - *Limitation:* Prohibitive hardware barrier.
+- **Bottom Callout Banner:** DhvaniPay bridges the gap with a ₹1,929 universal audio-and-biometric terminal requiring zero customer hardware upgrades.
 
 ---
 
-### Slide 4: Proposed Solution — DhvaniPay System Architecture
+### Slide 4: Proposed Solution — Fail-Proof 3-Tier Offline Architecture
 - **Eyebrow Badge:** PROPOSED SOLUTION · DHVANIPAY ARCHITECTURE
-- **Title:** Standalone offline biometric micro-POS powered by near-ultrasound waves
+- **Title:** Standalone offline biometric micro-POS with universal phone fallback
 - **4-Stage Pipeline (Horizontal Process Flow with Arrows):**
-  - **INPUT ➔** | *4x4 Keypad Entry* | Shopkeeper enters payment amount (e.g., ₹50) on the terminal's physical numeric keypad.
-  - **AUTH ➔** | *R307 Thumbprint Match* | Customer verifies identity locally in <1s on optical scanner with zero internet required.
-  - **CHIRP ➔** | *18–20 kHz BFSK Audio* | Customer's phone speaker emits a 1.2-second encrypted acoustic chirp through ambient air.
-  - **SETTLE** | *Hardware Counter & LCD* | MAX9814 hears chirp; ESP32 verifies payment; 16x2 LCD flashes "₹50 PAID · OFFLINE SUCCESS".
-- **The Win-Win Ecosystem Breakdown (3 Horizontal Columns):**
-  - **25 CRORE FEATURE PHONE USERS**
-    - *Universal Audio Transceiver:* Every mobile phone on Earth has a speaker and microphone. Sound travels through air without requiring smartphone cameras or NFC hardware.
-  - **1.5 CRORE RURAL MERCHANTS**
-    - *Zero Recurring Rental Fees:* A rugged ₹1,929 one-time hardware terminal with 0% transaction dropout and no monthly ₹125 SIM rental fees.
-  - **BANK & RBI GATEWAY**
-    - *Offline Digital Rupee (e₹) Settlement:* Merkle-tree cryptographic batch upload synchronizes accumulated offline receipts whenever the terminal connects to a hotspot.
+  - **INPUT ➔** | *4x4 Keypad Entry* | Shopkeeper enters amount (e.g., ₹50) on the physical keypad.
+  - **AUTH ➔** | *Biometric / PIN Match* | Regulars scan thumbprint (<1s on R307); walk-in visitors enter 4-digit offline PIN.
+  - **CHIRP ➔** | *Dual-Band Acoustic Dock* | Phone sits in top acoustic cradle; emits 18–20 kHz (or 3.5 kHz keypad fallback) chirp.
+  - **SETTLE** | *Atomic Counter & LCD* | ESP32 decodes with CRC-8 correction; NVS odometer locks state; LCD flashes "₹50 PAID".
+- **3-Tier Universal Compatibility (3 Horizontal Columns):**
+  - **TIER 1: SMARTPHONES (AIRPLANE MODE)**
+    - *18–20 kHz Near-Ultrasound:* Completely silent to adult ears; transmits encrypted e₹ token in 1.2 seconds over standard speakers.
+  - **TIER 2: ₹1,000 KEYPAD PHONES**
+    - *3.2–4.0 kHz Voice-Band Fallback:* Engineered specifically for cheap 8 kHz telephony DACs on Nokia/Itel phones via SIM Toolkit or SMS-cached tokens.
+  - **TIER 3: WALK-IN & DEAD-BATTERY FALLBACK**
+    - *Keypad PIN + R307 Biometric:* Handles visiting customers beyond the 1,000-template limit and allows emergency payment even if the customer's phone battery dies.
 
 ---
 
-### Slide 5: Feasibility (25%) — Near-Ultrasound Audio DSP & Hardware Odometer
+### Slide 5: Feasibility (25%) — Noise-Immune DSP & Flash-Safe Odometer
 - **Eyebrow Badge:** FEASIBILITY · 25%
-- **Title:** Near-Ultrasound Audio DSP & Hardware Monotonic Anti-Fraud Engine
+- **Title:** Noise-Immune Acoustic DSP & Torn-Write-Proof Hardware Ledger
 - **2 Major Columns / Cards:**
-  - **ACOUSTIC MODULATION & GOERTZEL FILTERING**
-    - *18–20 kHz Near-Ultrasound Band:* Human speech and market noise (horns, shouting) reside below 8 kHz. Standard mobile phone speakers easily reproduce tones up to 20 kHz. The 18–20 kHz band is completely inaudible and painless to adult human ears.
-    - *MAX9814 Auto-Gain Control:* Hardware pre-amplifier compresses loud background noise while boosting high-frequency acoustic data.
-    - *Sub-Millisecond Goertzel Filter:* The ESP32 executes an ultra-lightweight discrete tone detection algorithm, converting audio frequencies (18.5 kHz for '0' and 19.5 kHz for '1') into binary data in <15 ms without floating-point lag.
-  - **HARDWARE MONOTONIC COUNTER ODOMETER**
-    - *Silicon-Enforced Double-Spend Immunity:* Replaces cloud bank servers with an irreversible hardware flash counter register inside the ESP32 that can only increment (+1) and never decrement.
-    - *State-Lock Security:* Once transaction #142 is cleared, that state is permanently locked in silicon memory. 
-    - *Replay Attack Immunity:* If an attacker records the audio chirp and plays it back 5 seconds later, the terminal immediately rejects it because counter #142 is already spent.
-- **Bottom Callout Banner:** Bank-grade double-spend protection achieved directly on an edge microcontroller without requiring cloud server connectivity.
+  - **ADAPTIVE ACOUSTIC DSP & ERROR CORRECTION**
+    - *Acoustic Cradle + MAX9814 AGC:* Top-mounted dock fixes phone distance at 5–8 cm and shields wind noise, while hardware Automatic Gain Control normalizes signal volume.
+    - *Goertzel Filter + CRC-8 Correction:* ESP32 runs a <15 ms narrow-band Goertzel tone detector with Hamming/CRC-8 error correction to auto-fix noisy bit flips in crowded mandis.
+    - *Dual-Band Support:* Listens simultaneously for 18.5/19.5 kHz ultrasonic tones and 3.2/4.0 kHz feature-phone voice-band chirps.
+  - **TORN-WRITE-PROOF NVS ODOMETER**
+    - *Wear-Leveled Non-Volatile Storage:* Uses ESP32 NVS sector rotation across 4 KB flash pages, supporting >1,000,000 lifetime sales without flash wear-out.
+    - *Atomic Ping-Pong Commit:* Alternating dual-bank commits with CRC-32 checksums ensure sudden battery loss mid-payment never corrupts balances or counters.
+    - *Merchant Receipt Integrity:* Prevents merchants from rolling back or duplicating offline settlement logs.
+- **Bottom Callout Banner:** Engineered for harsh rural environments: survives loud market chatter, phone positioning errors, and sudden power drops.
 
 ---
 
-### Slide 6: Novelty (25%) — Bank-Grade Security Powered by Ephemeral Handshake
+### Slide 6: Novelty (25%) — 3-Layer Cross-Merchant Double-Spend Defense
 - **Eyebrow Badge:** NOVELTY · 25%
-- **Title:** Bank-Grade Security Powered by Ephemeral Handshake & Local Biometrics
-- **Subtitle:** Hardware-accelerated offline security without relying on central bank servers.
+- **Title:** Solving Cross-Merchant Offline Double-Spend Without Servers
+- **Subtitle:** How DhvaniPay stops both audio replay attacks and multi-shop offline fraud—matching RBI offline e₹ standards.
 - **3 Columns / Cards:**
-  - **EPHEMERAL CHALLENGE HANDSHAKE**
-    - *Two-Way Anti-Replay Session Lock:* The merchant terminal generates an unpredictable 8-byte random challenge ($R_{\text{merchant}}$). The phone incorporates this nonce into its acoustic payload. Audio recordings cannot be replayed at other terminals.
-  - **R307 LOCAL BIOMETRIC ENGINE**
-    - *500 DPI Optical Minutiae Matching:* Stores up to 1,000 biometric templates directly in onboard flash memory. Validates thumbprint identity in <1 second over UART (57,600 baud) without sending biometric data to any external network.
-  - **BATCH MERKLE SYNCHRONIZATION**
-    - *Compact Cryptographic Reconciliation:* Aggregates daily offline transactions into an immutable Merkle hash tree. When reconnected, uploads a <2 KB root proof to the RBI e₹ core banking gateway in seconds.
-- **Bottom Callout Banner:** Zero-Trust Edge Advantage: Delivers tamper-proof offline currency transfers with zero cellular data and instantaneous cryptographic verification.
+  - **LAYER 1: EPHEMERAL CHALLENGE LOCK**
+    - *Defeats Audio Replay:* Terminal generates a fresh 8-byte random challenge (R_merchant) per sale. The phone binds R_merchant into its signed chirp, making recorded audio useless at any other shop or time.
+  - **LAYER 2: RISK-BOUNDED OFFLINE CAP**
+    - *Contains Multi-Shop Exposure:* Following RBI offline e₹ norms, offline wallets enforce a ₹200 per-transaction limit and ₹2,000 total offline spend cap with a payer-side sequence counter.
+  - **LAYER 3: BIOMETRIC ACCOUNTABILITY**
+    - *Zero Anonymous Fraud:* Every offline receipt binds the R307 biometric hash (or verified PIN). During daily <2 KB Merkle batch sync, any cross-merchant double-spend triggers instant bank clawback and wallet freeze.
+- **Bottom Callout Banner:** Zero-Trust Edge Advantage: Combines cryptographic replay immunity, bounded risk caps, and non-repudiable biometric traceability.
 
 ---
 
@@ -114,18 +114,18 @@
 - **Title:** Frugal Hardware: ₹1,929 BOM & 4-Week Milestone Plan
 - **Itemized Bill of Materials (100% Off-The-Shelf in India):**
   - Item | Technical Role | Sourced Locally | Cost (₹)
-  - Robocraze ESP32 Dual-Core Dev Board | 240 MHz dual-core CPU, audio decoding & counter security | Robocraze | 499
-  - R307 Optical Fingerprint Sensor Module | Local biometric template matching (<1s, 500 DPI) | Robocraze | 719
-  - 16x2 Character LCD Display with I2C | Real-time offline transaction & balance screen | Robocraze | 212
-  - MAX9814 Pre-Amp Mic + Mini Speaker | 18–20 kHz acoustic transceiver front-end with AGC | Robocraze | 319
-  - 4x4 Matrix Keypad & Rugged Enclosure | Physical amount entry & durable handheld casing | Local Market | 180
+  - Robocraze ESP32 Dual-Core Dev Board | 240 MHz CPU, dual-band Goertzel DSP & wear-leveled NVS | Robocraze | 499
+  - R307 Optical Fingerprint Sensor Module | 500 DPI local template match (<1s, 1,000 slots) over UART | Robocraze | 719
+  - 16x2 Character LCD Display with I2C | Real-time offline balance & confirmation screen | Robocraze | 212
+  - MAX9814 Pre-Amp Mic + Mini Speaker | Dual-band acoustic transceiver front-end with AGC | Robocraze | 319
+  - 4x4 Matrix Keypad & Acoustic Cradle Case | Amount/PIN entry & 5–8 cm phone alignment dock | Local Market | 180
   - Total Hardware Prototype | Complete Standalone Micro-POS Terminal | — | ₹1,929
 - **2 Columns / Cards Below Table:**
-  - **CORE ARCHITECTURE VALIDATED**
-    - *Acoustic modulation pipeline tested:* 18.5/19.5 kHz tone generation verified on basic keypad phone speakers; Goertzel tone detection benchmarked on ESP32 in under 15 ms.
+  - **EARLY DESIGN & BENCHMARK READINESS**
+    - *Algorithm & Protocol Ready:* Dual-band Goertzel filter (<15 ms), CRC-8 framing, NVS atomic counter design, and R307 UART command pipeline mapped for immediate firmware build.
   - **4-WEEK PROTOTYPE SPRINT**
-    - *Week 1–2:* Transceiver front-end calibration across 30 cm; R307 UART fingerprint integration (<1s match).
-    - *Week 3–4:* Monotonic flash counter & replay defense; handheld casing assembly & Airplane Mode live validation.
+    - *Week 1–2:* Dual-band acoustic dock calibration (18.5/19.5 kHz + 3.5 kHz) & R307 UART integration.
+    - *Week 3–4:* NVS atomic counter, replay/CRC stress tests, Merkle sync mock & Airplane Mode live demo.
 
 ---
 
@@ -134,11 +134,11 @@
 - **Title:** National Impact Alignment & the 4-Phase Live Demonstration
 - **2 Major Columns / Cards:**
   - **NATIONAL POLICY ALIGNMENT**
-    - *RBI Digital Rupee (e₹) Offline Mandate:* Directly aligns with the Reserve Bank of India’s official pilot mandate for offline CBDC interoperability and disaster-resilient payment infrastructure.
-    - *25 Crore Citizens Empowered:* Provides India's 250 million numeric feature phone users with their first true digital payment channel without requiring smartphones.
-    - *1.5 Crore Kirana Stores Protected:* Eliminates ₹125/month Soundbox SIM rental overhead and halts the 38% transaction failure rate in rural weekly mandis.
+    - *RBI Digital Rupee (e₹) Offline Mandate:* Directly aligns with the Reserve Bank of India’s official pilot mandate for risk-bounded offline CBDC interoperability.
+    - *25 Crore Citizens Empowered:* Unlocks digital payments for 250 million feature phone users via voice-band fallback, without requiring smartphones or SIM swaps.
+    - *1.5 Crore Kirana Stores Protected:* Eliminates ₹125/month Soundbox SIM rental fees and halts the 30–40% transaction failure rate in rural weekly mandis.
   - **CIIA-6 LIVE DEMO SCRIPT**
-    - *1. The Airplane Mode Shock:* Evaluator places their smartphone or a ₹1,000 Nokia feature phone in Airplane Mode (zero 4G/Wi-Fi/Bluetooth).
-    - *2. Amount & Biometrics:* Merchant types ₹50 on the keypad; evaluator touches the R307 optical fingerprint scanner (<1s verification).
-    - *3. Ultrasonic Chirp:* The phone plays a 1.2-second inaudible audio pulse into the MAX9814 microphone.
-    - *4. Instant Offline Clearance:* The terminal sounds a confirmation beep; LCD flashes "₹50 RECEIVED · OFFLINE SUCCESS"; monotonic counter ticks forward in silicon.
+    - **Phase 1 — Airplane Mode Shock:** Evaluator places smartphone (or Nokia 105) in Airplane Mode (zero 4G/Wi-Fi/Bluetooth) onto the top acoustic cradle.
+    - **Phase 2 — Amount & Biometrics:** Merchant types ₹50 on keypad; evaluator scans thumb on R307 (<1s) or enters walk-in 4-digit PIN.
+    - **Phase 3 — Dual-Band Chirp:** Phone plays 1.2s encrypted audio burst; MAX9814 + Goertzel + CRC-8 decodes it cleanly despite hall noise.
+    - **Phase 4 — Offline Settlement:** LCD flashes "₹50 RECEIVED · OFFLINE SUCCESS"; NVS odometer ticks +1; replaying the recorded audio fails instantly.

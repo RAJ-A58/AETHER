@@ -3,40 +3,56 @@
 
 ---
 
-### Question 1: What if the market is extremely noisy with vegetable vendors shouting and horns honking?
-* **Defense:**
-  1. **Acoustic Separation:** Human speech, shouting, and vehicle horns operate at low frequencies, virtually all below **4 kHz to 8 kHz**.
-  2. **High-Frequency Band (18 kHz – 20 kHz):** DhvaniPay operates in the near-ultrasound band (18.5 kHz and 19.5 kHz). There is almost zero acoustic energy at 18+ kHz in natural market environments.
-  3. **Auto-Gain Pre-Amplifier (MAX9814):** The microphone module features hardware Automatic Gain Control (AGC) that compresses loud background noise while amplifying faint high-frequency tones.
-  4. **Goertzel Tone Filtering:** The ESP32 executes a narrow digital filter that only measures energy at the exact target frequencies (±50 Hz window), completely ignoring background noise.
+### Question 1: A ₹1,000 keypad feature phone (like Nokia 105) cannot install apps and its speaker cuts off above 8–12 kHz. How does it transmit 18–20 kHz encrypted audio?
+* **The Drawback We Identified:** Basic RTOS keypad phones lack app stores and have narrow-band telephony speakers/DACs (typically rolling off above 8–12 kHz).
+* **Our Fail-Proof 3-Tier Fix:**
+  1. **Tier 1 — Smartphones & KaiOS (JioPhone/JioBharat) in Airplane Mode:** Uses silent **18–20 kHz near-ultrasound BFSK** chirps via offline wallet app.
+  2. **Tier 2 — Basic ₹1,000 Keypad Phones (Voice-Band Fallback):** DhvaniPay's Goertzel decoder automatically listens on a **3.2–4.0 kHz audible-safe FSK fallback band** (guaranteed to pass through 100% of cheap telephony speakers) triggered via **SIM Toolkit (STK) / pre-cached SMS token**.
+  3. **Tier 3 — Phone-Free / Dead-Battery Mode:** Customer enters their phone number + 4-digit offline PIN on the 4×4 keypad and scans their thumbprint on the R307 sensor against their pre-funded village wallet quota.
 
 ---
 
-### Question 2: What stops an attacker from recording the payment sound and playing it again to steal money (Replay Attack)?
-* **Defense:**
-  1. **Two-Way Random Challenge Handshake:** Before the phone chirps, the merchant terminal generates a random, single-use 8-byte challenge code. The phone includes this challenge inside its encrypted sound packet.
-  2. **Hardware "Odometer" (Monotonic Counter):** Inside the ESP32's non-volatile memory, an irreversible counter ticks forward (+1) for every transaction. 
-  3. **Instant Rejection:** If someone records the chirp and plays it back 10 seconds later, the terminal checks its counter: that transaction number and challenge code are already recorded as spent. The terminal immediately beeps an error and displays **"INVALID TOKEN: REPLAY REJECTED"**.
+### Question 2: The monotonic counter is on the merchant's ESP32. What stops a dishonest buyer from spending the same ₹500 at Merchant A and then walking to offline Merchant B?
+* **The Drawback We Identified:** A merchant-side counter stops replay attacks at *one* merchant, but two disconnected merchants cannot see each other's ledgers in real time.
+* **Our Fail-Proof RBI-Aligned Fix (3-Layer Double-Spend Containment):**
+  1. **Risk-Bounded Offline Cap:** Just like RBI's official offline e₹ rules and EMV/Metro cards, offline wallets carry a strict **per-transaction limit (₹200)** and **cumulative offline cap (₹2,000)** stored under a payer-side sequence counter.
+  2. **Biometric Identity Binding:** Every offline transaction requires the customer's **R307 thumbprint** (or verified phone+PIN), binding a non-repudiable biometric hash to the signed receipt.
+  3. **End-of-Day Clawback & Blacklist:** During Merkle batch sync, any cross-merchant double-spend is **100% traceable to the verified identity**, triggering automatic bank debit/clawback and instant offline wallet suspension.
+  4. **Merchant-Side Hardware Counter:** Guarantees the *merchant* cannot duplicate or tamper with stored receipts before settlement.
 
 ---
 
-### Question 3: Can high-frequency sound waves hurt human hearing or disturb street animals/pets?
+### Question 3: What if the shopkeeper is in a loud vegetable mandi with horns honking and vendors shouting, or the phone is held at a bad angle?
 * **Defense:**
-  1. **Volume Capped at 65 dB SPL:** Standard conversation is 60–70 dB. DhvaniPay chirps at a gentle ~65 dB for only **1.2 seconds**.
-  2. **Safety Standards:** Occupational safety limits (such as OSHA) permit continuous exposure up to 85 dB for 8 hours. A 1.2-second pulse at 65 dB is completely safe and painless.
-  3. **Frequency Threshold:** Most adult humans cannot hear sounds above 16–17 kHz, making the payment chirp essentially silent and non-intrusive.
+  1. **Acoustic Frequency Separation:** Market noise and human speech sit below 4–8 kHz. The 18–20 kHz band has near-zero ambient noise.
+  2. **MAX9814 Auto-Gain Pre-Amp + Goertzel Filter:** Hardware AGC compresses loud ambient spikes while the narrow-band Goertzel filter (±50 Hz) isolates only the exact carrier tones.
+  3. **Physical Acoustic Cradle:** The ₹180 enclosure includes a top-mounted alignment cradle (~5–8 cm fixed distance) that guides phone placement and shields wind/crowd noise.
+  4. **CRC-8 + Hamming Error Correction:** Single-bit acoustic glitches are automatically corrected in firmware without failing the payment.
 
 ---
 
-### Question 4: How does the merchant eventually convert offline tokens into actual money in their bank account?
+### Question 4: Doesn't writing a monotonic counter to ESP32 flash on every sale wear out the flash or corrupt data if power fails mid-write?
 * **Defense:**
-  1. **Local Cryptographic Ledger:** Each approved payment generates a compact 64-byte signed cryptographic receipt stored in the terminal's flash memory.
-  2. **End-of-Day Batch Sync:** When the merchant returns home or gets near a Wi-Fi connection / cellular hotspot (even once a day or once a week), the terminal automatically connects and uploads the accumulated batch of receipts to the bank or RBI e₹ gateway.
-  3. **Lightweight Merkle Tree:** Instead of sending hundreds of separate files, the terminal aggregates all daily transactions into a single compact cryptographic root hash (under 2 KB), settling thousands of rupees in seconds.
+  1. **Wear-Leveled NVS + Atomic Ping-Pong Banks:** Instead of overwriting one flash address, firmware uses ESP32 Non-Volatile Storage (NVS) wear-leveling across multiple 4 KB sectors (extending life to **>1,000,000 transactions**).
+  2. **Torn-Write Immunity:** Each state update writes to an alternating bank with a **CRC-32 checksum** before committing, so a sudden battery disconnect mid-transaction never corrupts balances or counters.
 
 ---
 
-### Question 5: What if the merchant terminal runs out of battery?
+### Question 5: The R307 sensor only holds 1,000 fingerprints. What if a visiting customer from another village isn't enrolled on this shopkeeper's device?
 * **Defense:**
-  1. **Low Power Consumption:** The ESP32, LCD, and mic consume under 120 mA during active listening and drop to deep sleep (<5 mA) between transactions.
-  2. **Standard 18650 Battery / Mobile Power Bank:** The device is powered by a standard 3.7V 18650 rechargeable lithium cell or can be plugged into any standard ₹500 mobile power bank via USB-C, providing **over 48 hours of continuous operation** on a single charge.
+  1. **Regular Customers (90% of rural Kirana trade):** Pre-enrolled in the terminal's 1,000-slot local R307 flash memory (sufficient for an entire village/ward) for <1s tap-and-pay.
+  2. **Walk-In / Visiting Customers:** Use **4×4 Keypad Offline PIN + Phone Audio Token** mode, requiring zero prior biometric enrollment on that specific merchant's box.
+
+---
+
+### Question 6: What stops an attacker from recording the payment sound and playing it again later (Replay Attack)?
+* **Defense:**
+  1. **Ephemeral Challenge (`R_merchant`):** The terminal generates a fresh single-use 8-byte random challenge per sale. The phone binds this challenge into the signed acoustic payload.
+  2. **Monotonic Counter Lock:** Once sequence #142 is settled, the terminal locks it in NVS. Replaying an old recording fails both the challenge check and the sequence check, triggering **"REPLAY REJECTED"**.
+
+---
+
+### Question 7: How does the merchant convert offline tokens into real bank money, and what if the battery dies?
+* **Defense:**
+  1. **Batch Merkle Sync:** Compact 64-byte signed receipts are aggregated into a <2 KB Merkle proof and uploaded to the bank/RBI e₹ gateway whenever the merchant reaches Wi-Fi or cellular data (daily or weekly).
+  2. **48+ Hour Battery Life:** ESP32 deep-sleep (<5 mA idle) on a standard 18650 Li-ion cell or any USB-C mobile power bank provides 48+ hours of off-grid runtime.
