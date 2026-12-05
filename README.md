@@ -1,92 +1,68 @@
-# AETHER: Autonomous Energy Trading via Hardware Entropy Routing
-### Zero-Trust Autonomous P2P Micro-Grid & Energy Derivatives Exchange
+# DhvaniPay: Offline Acoustic & Biometric CBDC (e₹) Micro-POS
+### Zero-Internet Digital Rupee Payment Terminal for Feature Phones & Rural Commerce
 
-[![Hackathon](https://img.shields.io/badge/SciX%20India%20Hackathon-CiiA--6%20Mumbai-blue.svg)](https://scix.in)
+[![Hackathon](https://img.shields.io/badge/SciX%20India%20Hackathon-Stage%202%20Prototype-blue.svg)](https://scix.in)
 [![Category](https://img.shields.io/badge/Category-Engineering%20%7C%20Smart%20Systems-orange.svg)]()
-[![Hardware Budget](https://img.shields.io/badge/Prototype%20BOM-%E2%82%B92%2C646-green.svg)]()
-[![Security](https://img.shields.io/badge/Security-Zero--Trust%20TRNG%20Nonces-red.svg)]()
+[![Hardware BOM](https://img.shields.io/badge/Prototype%20BOM-%E2%82%B91%2C929-green.svg)]()
+[![Audio Protocol](https://img.shields.io/badge/Audio-Dual--Band%2018--20kHz%20%2B%203.5kHz-red.svg)]()
+[![Security](https://img.shields.io/badge/Anti--Fraud-3--Layer%20Hardware%20Odometer-purple.svg)]()
 
 ---
 
-## 1. Executive Summary
-**AETHER** replaces passive, economically inefficient net-metering grids with a decentralized peer-to-peer (P2P) commodities exchange. Smart meters acting as autonomous financial agents allow households to dynamically trade excess rooftop solar power with neighbors at mutually beneficial spot prices.
+## 1. Overview
+**DhvaniPay** is a ₹1,929 standalone physical Point-of-Sale (Micro-POS) terminal engineered to execute **100% offline Digital Rupee (e₹) transactions** in ~1.2 seconds using acoustic waves and local biometric authentication—requiring **zero cellular data, zero Wi-Fi, and zero Bluetooth**.
 
-To guarantee bank-grade zero-trust security without the transaction fees, computational bloat, or slow block times of conventional blockchains, AETHER integrates a custom **C++ Physical Entropy Generator (`entropy_core.cpp`)**. By harvesting environmental hardware noise, every cleared micro-trade is cryptographically signed with an un-forgeable True Random Number Generator (TRNG) nonce (`TX_ID`), making transactions mathematically immune to replay and spoofing attacks.
-
----
-
-## 2. The Problem & Solution
-* **The Broken Economics of Net-Metering:** Prosumers dump excess solar power back to the state DISCOM at rock-bottom feed-in tariffs (e.g., **₹2.82/kWh** under MERC Case No. 226 of 2022), while direct neighbors buy that exact electricity at premium peak rates (e.g., **₹10.50/kWh** under MSEDCL retail slabs). Prosumers forfeit over 73% of retail value to the **₹7.68/kWh spread**.
-* **The AETHER Solution:** Autonomous edge nodes running Automated Market Maker (AMM) logic dynamically quote bids/asks into a Continuous Double Auction (CDA) matching engine. Energy is traded directly between neighbors at a fair clearing spot price (e.g., **₹6.00/kWh**), delivering a win-win: sellers earn **+112% more**, while buyers save **42%**. Solid-state relays physically steer the negotiated DC power across the micro-grid mesh.
+Over 25 crore Indians rely on ₹1,000 keypad feature phones lacking cameras for QR codes and NFC chips for tap-to-pay, while rural weekly *mandis* experience 30–40% UPI failure rates due to cellular tower congestion. Because every phone has a speaker and microphone, DhvaniPay turns standard audio hardware into a universal, tamper-proof payment channel.
 
 ---
 
-## 3. System Architecture Pipeline
+## 2. Fail-Proof 3-Tier Architecture
+* **Tier 1 (Smartphones in Airplane Mode):** Silent `18.5 / 19.5 kHz` near-ultrasound BFSK + CRC-8 audio transfer.
+* **Tier 2 (₹1,000 Keypad Phones):** `3.2 / 4.0 kHz` voice-band fallback engineered for 8 kHz telephony speakers/DACs via SIM Toolkit / SMS-cached tokens.
+* **Tier 3 (Walk-In / Dead Battery):** Local R307 fingerprint (`<1s` match) + 4-digit offline PIN on the 4×4 keypad.
 
-```
-[ INA219 Power Sensors ] (10ms Telemetry)
-           │
-           ▼ (I2C)
-[ ESP32 Autonomous Nodes ] (Edge AMM Bidding Logic)
-           │
-           ▼ (Low-Latency UDP over Wi-Fi)
-[ C++20 Continuous Double Auction Engine ]
-     ▲
-     │ (Cryptographic Verification)
-[ Physical Entropy Generator (C++ AVX2 TRNG) ]
-           │
-           ▼ (Physical Clearance Signal)
-[ Solid-State Relays ] ➔ [ Real DC Power Routing to Matched Load ]
-```
+### 3-Layer Offline Anti-Fraud
+1. **Ephemeral Challenge (`R_merchant`):** Fresh single-use nonce per sale defeats audio replay attacks.
+2. **Risk-Bounded Offline Cap:** Aligned with RBI offline e₹ norms (**₹200/tx**, **₹2,000 max offline cap**) + payer-side sequence counter.
+3. **Biometric Accountability & Torn-Write-Proof NVS Odometer:** Every receipt binds the R307 biometric hash (or PIN) and locks inside ESP32 wear-leveled NVS ping-pong flash banks (`>1,000,000` cycles, CRC-32 atomic commits) until `<2 KB` Merkle batch sync.
 
 ---
 
-## 4. Hardware Bill of Materials (BOM) — Total: ₹2,646
+## 3. Repository Structure
 
-| Component | Specification | Qty | Unit Cost (₹) | Total Cost (₹) |
-|---|---|---|---|---|
-| **Robocraze ESP32 Dual-Core** | Autonomous Trading Nodes (Wi-Fi + I2C) | 3 | ₹469 | ₹1,408 |
-| **CJMCU-219 INA219 Sensors** | Bidirectional DC Voltage/Current Telemetry | 3 | ₹86 | ₹258 |
-| **Opto-Isolated Relay + LCDs** | Physical DC Switching & Node Telemetry Display | 1 set | ₹380 | ₹380 |
-| **Solar Cells & Ceramic Loads** | 6V Mini Solar Cells + Power Resistors + Base | 1 set | ₹600 | ₹600 |
-| **Total Prototype Cost** | **Complete 3-Node Tabletop Smart Grid** | — | — | **₹2,646** |
-
----
-
-## 5. Repository Structure
-
-```
-AETHER/
-├── docs/                               # Official proposals, pitch decks & guides
-│   ├── AETHER_SciX_Round1_Final_Submission.pdf # Official 8-slide watermark-free submission PDF
-│   ├── README.md                       # Documentation index
-│   ├── SYSTEM_DEFENSE_AND_EDGE_CASES.md# Flaw analysis, inrush safety & quant defense
-│   ├── TEAM_ONBOARDING_GUIDE.md        # Technical architecture manual & packet specs
-│   ├── PHYSICAL_ENTROPY_GENERATOR.md   # Zero-trust TRNG hardware & SIMD spec
-│   ├── Round_1_Idea_Submission_Deck.md # 8-Slide pitch deck specification
-│   ├── Round_1_Submission_Proposal.md  # Detailed technical & economic proposal
-│   └── SciX India Hackathon.pdf        # Official event handbook
-├── src/                                # Project codebase
-│   ├── engine/                         # C++20 Continuous Double Auction matching engine
-│   ├── entropy/                        # Physical entropy TRNG core & capture drivers
-│   ├── firmware/                       # ESP32 AMM & telemetry firmware (FreeRTOS)
-│   └── dashboard/                      # Real-time order book & power flow trading terminal
+```text
+Scix_Hackathon/
+├── docs/
+│   ├── PROTOTYPE_ARCHITECTURE_AND_SPECS.md   # System pipeline, 7-byte BFSK frame, BOM & live demo script
+│   ├── STAGE2_HARDWARE_AND_BUILD_GUIDE.md    # Shopping list, conflict-free ESP32 GPIO map & 30% Evidence plan
+│   ├── SYSTEM_DEFENSE_AND_EDGE_CASES.md      # Technical Q&A & failure-mode engineering defense
+│   └── SciX India Hackathon.pdf              # Official Stage 2 rules & evaluation handbook
+├── src/
+│   ├── audio_dsp/
+│   │   └── dhvanipay_phone_sender.html       # Offline Airplane-Mode BFSK + CRC-8 phone sender
+│   ├── firmware/                             # ESP32 receiver firmware (Goertzel DSP, R307, NVS, LCD/Keypad)
+│   └── sync_server/                          # Local Merkle batch sync mock bank dashboard
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 6. Live Demo Plan (CiiA-6 Mumbai, Nehru Science Centre)
-1. **Equilibrium:** 3 tabletop houses generate balanced solar power. The live terminal displays a steady order book.
-2. **The Grid Shock:** The judge places their hand over House 1’s solar panel, simulating a storm/cloud cover.
-3. **Market Reaction:** House 1's voltage drops; ESP32 floods the order book with urgent BUY orders.
-4. **Physical Settlement:** The engine matches House 1 with House 3. The C++ entropy core signs the trade with a TRNG nonce, the relay clicks audibly, and House 1's lights stay powered via House 3's surplus energy.
+## 4. Prototype Hardware BOM (₹1,929 Total)
+
+| Component | Role in Prototype | Cost (₹) |
+|---|---|---|
+| **ESP32 38-Pin Dev Board** | 240 MHz dual-core CPU, Goertzel DSP, NVS odometer & Wi-Fi sync | ₹499 |
+| **R307 Optical Fingerprint Module** | Local biometric template matching (`<1s`, 500 DPI, UART) | ₹719 |
+| **16×2 LCD Display + I2C** | Offline balance, challenge & settlement confirmation | ₹212 |
+| **MAX9814 AGC Mic + Speaker/Amp** | Dual-band acoustic front-end wired to ADC1 (`GPIO 34`) | ₹319 |
+| **4×4 Keypad, LEDs, Buzzer & Cradle** | Amount/PIN input, audio-visual status & 5–8 cm acoustic dock | ₹180 |
+| **Total Prototype Hardware Cost** | **Complete Standalone Micro-POS** | **₹1,929** |
 
 ---
 
-## 7. Team DEADCODE (Visvesvaraya National Institute of Technology - VNIT Nagpur)
-* **Raj Patil** (VNIT Nagpur) — System Architecture, Firmware & Coordination
-* **Nakul Yawalkar** (VNIT Nagpur) — Core Exchange Engine (C++20) & Network Sockets
-* **Soumik Das** (VNIT Nagpur) — Cryptography, TRNG Nonce Integration & Security
-* **Laksh Kachure** (VNIT Nagpur) — Power Electronics, Circuit Rig & Trading Terminal UI
+## 5. Team DEADCODE (VNIT Nagpur)
+* **Raj Patil** — Embedded Firmware, Security & Audio DSP
+* **Nakul Yawalkar** — Hardware Integration & System Architecture
+* **Soumik Das** — Cryptographic Framing & Batch Reconciliation
+* **Laksh Kachure** — Circuit Assembly, Power Design & Acoustic Cradle
