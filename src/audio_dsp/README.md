@@ -1,0 +1,15 @@
+# `src/audio_dsp/` — Phone Acoustic Sender & Signal Tools
+**Owner:** Soumik Das
+
+## What Has Been Done
+- [x] Built [`dhvanipay_phone_sender.html`](dhvanipay_phone_sender.html) — zero-install offline Web Audio API sender that works in Airplane Mode.
+- [x] Implemented 7-byte BFSK frame (`1010` preamble + `0xAA` sync + amount + `seq_payer` + `R_merchant` + `CRC-8`).
+- [x] Added Tier 1 (`18.5 / 19.5 kHz`) and Tier 2 (`3.2 / 4.0 kHz`) frequency band selector.
+
+## What Is To Be Done
+- [ ] Test audio playback volume & speaker response on Android smartphones and ₹1,000 keypad feature phones.
+- [ ] Capture bit-error-rate (BER) logs at `5 cm`, `15 cm`, and `30 cm` under quiet (~40 dB) vs. mandi noise (~75 dB).
+
+## Known Issues / Notes
+- Mobile browsers require a user tap (`Play Encrypted Payment Chirp` button) before `AudioContext` is allowed to emit sound.
+- Keep phone media volume at **85–100%** during 18.5/19.5 kHz transmission.

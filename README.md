@@ -28,22 +28,25 @@ Over 25 crore Indians rely on ₹1,000 keypad feature phones lacking cameras for
 
 ---
 
-## 3. Repository Structure
+## 3. Repository Structure & Team Trackers
+
+> **Live Team Tracker:** See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for task assignments, weekly sprint progress, and known issues.
 
 ```text
 Scix_Hackathon/
+├── PROJECT_STATUS.md                         # Live 4-member task board, sprint checklist & issues log
 ├── docs/
-│   ├── PROTOTYPE_ARCHITECTURE_AND_SPECS.md   # System pipeline, 7-byte BFSK frame, BOM & live demo script
+│   ├── README.md                             # Documentation index & status
+│   ├── PROTOTYPE_ARCHITECTURE_AND_SPECS.md   # System pipeline, 7-byte BFSK frame, BOM & demo script
 │   ├── STAGE2_HARDWARE_AND_BUILD_GUIDE.md    # Shopping list, conflict-free ESP32 GPIO map & 30% Evidence plan
 │   ├── SYSTEM_DEFENSE_AND_EDGE_CASES.md      # Technical Q&A & failure-mode engineering defense
 │   └── SciX India Hackathon.pdf              # Official Stage 2 rules & evaluation handbook
 ├── src/
-│   ├── audio_dsp/
-│   │   └── dhvanipay_phone_sender.html       # Offline Airplane-Mode BFSK + CRC-8 phone sender
-│   ├── firmware/                             # ESP32 receiver firmware (Goertzel DSP, R307, NVS, LCD/Keypad)
-│   └── sync_server/                          # Local Merkle batch sync mock bank dashboard
+│   ├── audio_dsp/                            # Offline phone sender & acoustic test tools (see README)
+│   ├── firmware/                             # ESP32 receiver firmware (see README)
+│   └── sync_server/                          # Local Merkle batch sync bank dashboard (see README)
 ├── .gitignore
-└── README.md
+└── README.md                                 # DhvaniPay Stage 2 Prototype homepage
 ```
 
 ---
