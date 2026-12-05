@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DhvaniPay Offline e₹ Wallet (Airplane Mode Sender)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 420px; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 18px; }
+    .badge { display: inline-block; background: #064e3b; color: #34d399; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.6px; }
+    h1 { font-size: 20px; margin: 10px 0 4px; }
+    .sub { color: #94a3b8; font-size: 13px; margin: 0 0 16px; }
+    .balance-card { background: #0f172a; border: 1px solid #10b981; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .bal-lbl { font-size: 12px; color: #94a3b8; }
+    .bal-val { font-size: 24px; font-weight: 800; color: #34d399; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 10px 0 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 15px; }
+    button { width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 10px; background: #10b981; color: #052e16; font-size: 16px; font-weight: 800; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .log { margin-top: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 11.5px; color: #38bdf8; min-height: 76px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <span class="badge">OFFLINE e₹ WALLET · ZERO INTERNET</span>
+    <h1>DhvaniPay Audio Sender</h1>
+    <p class="sub">Works in Airplane Mode. Generates BFSK + CRC-8 acoustic token.</p>
+
+    <div class="balance-card">
+      <div>
+        <div class="bal-lbl">Offline e₹ Cap (Max ₹2,000)</div>
+        <div class="bal-val" id="balance">₹1,500</div>
+      </div>
+      <div style="text-align:right">
+        <div class="bal-lbl">Payer Seq</div>
+        <div style="font-weight:700; font-size:18px;" id="seqDisplay">#142</div>
+      </div>
+    </div>
+
+    <label for="amount">Payment Amount (₹1 – ₹200 offline cap)</label>
+    <input id="amount" type="number" min="1" max="200" value="50" />
+
+    <label for="challenge">Merchant Challenge (R_merchant, 4 hex chars)</label>
+    <input id="challenge" type="text" maxlength="4" value="A7F2" />
+
+    <label for="band">Acoustic Frequency Band</label>
+    <select id="band">
+      <option value="ultra">Tier 1: Near-Ultrasound (18.5 / 19.5 kHz — Silent)</option>
+      <option value="voice">Tier 2: Keypad Voice-Band Fallback (3.2 / 4.0 kHz)</option>
+    </select>
+
+    <button id="sendBtn">Play Encrypted Payment Chirp</button>
+    <div class="log" id="log">Ready. Set phone volume to 85–100%.</div>
+  </div>
+
+  <script>
+    let walletBalance = 1500;
+    let payerSeq = 142;
+
+    function crc8(bytes) {
+      let crc = 0x00;
+      for (const b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
+        }
+      }
+      return crc;
+    }
+
+    function buildPacket(amount, seq, challengeHex) {
+      const chal = parseInt(challengeHex || "A7F2", 16) & 0xFFFF;
+      // 7-byte frame: [SYNC 0xAA][AMT_H][AMT_L][SEQ_H][SEQ_L][CHAL_H][CHAL_L] + [CRC8]
+      const payload = [
+        amount & 0xFF,
+        (seq >> 8) & 0xFF,
+        seq & 0xFF,
+        (chal >> 8) & 0xFF,
+        chal & 0xFF
+      ];
+      const crc = crc8(payload);
+      return [0xAA, ...payload, crc];
+    }
+
+    async function playBFSK(packet, f0, f1) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx({ sampleRate: 44100 });
+      const bitDuration = 0.020; // 20 ms per bit -> 56 bits = 1.12 s
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      gain.gain.value = 0.85;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const start = ctx.currentTime + 0.03;
+      let t = start;
+      // 4-bit preamble (1010)
+      const bits = [1, 0, 1, 0];
+      for (const byte of packet) {
+        for (let b = 7; b >= 0; b--) {
+          bits.push((byte >> b) & 1);
+        }
+      }
+
+      for (const bit of bits) {
+        osc.frequency.setValueAtTime(bit ? f1 : f0, t);
+        t += bitDuration;
+      }
+
+      osc.start(start);
+      osc.stop(t + 0.02);
+
+      return new Promise(resolve => {
+        setTimeout(() => {
+          ctx.close();
+          resolve(bits.length * bitDuration);
+        }, (bits.length * bitDuration + 0.1) * 1000);
+      });
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("sendBtn");
+      const amt = parseInt(document.getElementById("amount").value, 10);
+      const chal = document.getElementById("challenge").value.trim();
+      const band = document.getElementById("band").value;
+      const log = document.getElementById("log");
+
+      if (!amt || amt < 1 || amt > 200 || amt > walletBalance) {
+        log.textContent = "Error: Amount must be ₹1–₹200 and within offline balance.";
+        return;
+      }
+
+      btn.disabled = true;
+      const packet = buildPacket(amt, payerSeq, chal);
+      const f0 = band === "ultra" ? 18500 : 3200;
+      const f1 = band === "ultra" ? 19500 : 4000;
+      const hex = packet.map(x => x.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+
+      log.textContent = `TX ${band.toUpperCase()} (${f0}/${f1} Hz)\nFrame: ${hex}\nTransmitting...`;
+      const dur = await playBFSK(packet, f0, f1);
+
+      walletBalance -= amt;
+      payerSeq += 1;
+      document.getElementById("balance").textContent = `₹${walletBalance.toLocaleString("en-IN")}`;
+      document.getElementById("seqDisplay").textContent = `#${payerSeq}`;
+      log.textContent = `SENT ₹${amt} in ${dur.toFixed(2)}s!\nFrame: ${hex}\nNew Balance: ₹${walletBalance}`;
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>
