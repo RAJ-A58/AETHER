@@ -64,8 +64,8 @@ Scix_Hackathon/
 
 ---
 
-## 5. Team DEADCODE (VNIT Nagpur)
-* **Raj Patil** — Software Lead (ESP32 Goertzel DSP, NVS Anti-Replay & Bank Sync Server)
-* **Nakul Yawalkar** — Hardware + Software Bridge (Circuit Wiring, R307/LCD/Keypad Integration & Debugging)
-* **Soumik Das** — Hardware & Acoustic Testing (Bench Assembly, Distance/Noise/Replay Benchmarks)
-* **Laksh Kachure** — Enclosure, Docs & Submission (5–8 cm Acoustic Cradle, Stage 2 PDF & Demo Video)
+## 5. Team DEADCODE (VNIT Nagpur) — Work Split
+* **Raj Patil (Software):** ESP32 Core 1 Goertzel DSP, `CRC-8` framing, `R_merchant` anti-replay & NVS atomic ledger
+* **Laksh Kachure (Software):** ESP32 Core 0 UI/R307/Wi-Fi sync, `bank_sync_server.py` dashboard & Stage 2 Evidence PDF
+* **Nakul Yawalkar (Hardware):** BOM procurement, main ESP32 wiring (R307, LCD, Keypad, LEDs), Replay & Power-Cut tests
+* **Soumik Das (Hardware):** MAX9814 calibration, 5–8 cm acoustic cradle enclosure, Distance/Noise benchmarks & demo video

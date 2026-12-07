@@ -4,59 +4,49 @@
 
 ---
 
-## 1. Team Ownership Matrix
+## 1. Equal 4-Member Work Split (Software: Raj & Laksh | Hardware: Nakul & Soumik)
 
-| Member | Primary Ownership | Repo Folder |
-|---|---|---|
-| **Raj Patil** | **Software Lead:** ESP32 Goertzel DSP, NVS Anti-Replay Counter, Merkle Wi-Fi Sync & Bank Sync Server | `src/firmware/`, `src/sync_server/` |
-| **Nakul Yawalkar** | **Hardware + Software Bridge:** Physical Circuit Wiring, R307/LCD/Keypad Firmware Integration & Serial Debugging | `src/firmware/`, `docs/` |
-| **Soumik Das** | **Hardware & Acoustic Testing:** Hardware Assembly, Phone-to-Mic Tests, Distance/Noise/Replay/Power-Cut Benchmarks | `src/audio_dsp/`, Bench Hardware |
-| **Laksh Kachure** | **Enclosure, Docs & Submission:** 5–8 cm Acoustic Cradle Box, Stage 2 Evidence PDF (6–10 slides) & 3–5 Min Demo Video | Enclosure, `docs/` |
+| Member | Track | Primary Ownership | Repo Folder |
+|---|---|---|---|
+| **Raj Patil** | **Software** | ESP32 Core 1 Goertzel DSP (`18.5/19.5 kHz` + `3.2/4.0 kHz`), `CRC-8` parser, `R_merchant` anti-replay & NVS atomic ping-pong ledger | `src/firmware/` |
+| **Laksh Kachure** | **Software** | ESP32 Core 0 UI/peripherals (LCD, Keypad, R307 UART, Buzzer/LEDs, Wi-Fi Merkle upload), `bank_sync_server.py` dashboard & Stage 2 Evidence PDF | `src/firmware/`, `src/sync_server/`, `docs/` |
+| **Nakul Yawalkar** | **Hardware** | ₹1,929 BOM procurement, main ESP32 wiring (R307, LCD, Keypad, Buzzer/LEDs), Replay Attack (10/10) & Power-Cut (5/5) hardware tests | `docs/`, Bench Hardware |
+| **Soumik Das** | **Hardware** | MAX9814 mic calibration, 5–8 cm acoustic cradle enclosure, Airplane-Mode phone tests, Distance & 75 dB Noise CSV benchmarks & demo video | `src/audio_dsp/`, Enclosure |
 
 ---
 
 ## 2. What Has Been Done (Completed)
 - [x] **Stage 1 Approved:** Shortlisted for Stage 2 Prototype Phase (deadline: 5 Jan 2027).
-- [x] **Architecture Finalized (Fail-Proof v2):** Dual-band acoustic protocol (`18.5/19.5 kHz` + `3.2/4.0 kHz`), 3-layer double-spend defense, torn-write-proof NVS ledger, and hybrid R307/PIN auth.
+- [x] **Architecture Finalized (Fail-Proof v2):** Dual-band acoustic protocol, 3-layer double-spend defense, torn-write-proof NVS ledger, and hybrid R307/PIN auth.
 - [x] **Repository Cleaned:** Focused 100% on DhvaniPay prototype (`docs/` and `src/`).
 - [x] **Hardware Wiring Guide:** Conflict-free ESP32 38-pin GPIO map written (`docs/STAGE2_HARDWARE_AND_BUILD_GUIDE.md`).
-- [x] **Phone Audio Sender Built:** Offline Airplane-Mode BFSK + CRC-8 generator (`src/audio_dsp/dhvanipay_phone_sender.html`).
+- [x] **Module A Built:** Offline Airplane-Mode BFSK + CRC-8 phone sender (`src/audio_dsp/dhvanipay_phone_sender.html`).
 
 ---
 
-## 3. What Is To Be Done (Stage 2 Sprint Checklist)
+## 3. What Is To Be Done (Balanced Sprint Checklist)
 
-### Week 1 (6–12 Dec): Parts & Audio Core
-- [ ] Procure & verify ₹1,929 BOM components (ESP32, R307, 16×2 I2C LCD, MAX9814, 4×4 Keypad, LEDs, Buzzer) — *Owner: Soumik / Nakul*
-- [ ] Write ESP32 Goertzel Dual-Band Decoder (`GPIO 34` / ADC1 DMA) & CRC-8 parser — *Owner: Raj*
-- [ ] Test `dhvanipay_phone_sender.html` in Airplane Mode on Android & keypad phone speakers — *Owner: Soumik*
+### Software Track — Raj & Laksh
+- [ ] **Raj:** Implement ESP32 Core 1 `44.1 kHz` ADC1 (`GPIO 34`) sampling + 4-frequency Goertzel decoder + `CRC-8` verification.
+- [ ] **Raj:** Implement `R_merchant` challenge lock + spent-sequence ring buffer + wear-leveled NVS ping-pong atomic counter (`CRC-32`).
+- [ ] **Laksh:** Implement ESP32 Core 0 peripheral drivers (16×2 I2C LCD menus, 4×4 Keypad amount/PIN, R307 `<1s` UART match, Buzzer/LEDs) + `#` Wi-Fi SHA-256 Merkle sync.
+- [ ] **Laksh:** Build `src/sync_server/bank_sync_server.py` (Merkle proof verifier + live merchant balance & double-spend alert web UI).
+- [ ] **Laksh (+ Raj):** Compile final 6–10 slide Stage 2 Evidence PDF using hardware photos, CSV tables, and serial logs.
 
-### Week 2 (13–19 Dec): Biometrics, Keypad & NVS Ledger
-- [ ] Wire R307 (`GPIO 16/17`), 16×2 I2C LCD (`GPIO 21/22`), 4×4 Keypad, Buzzer & LEDs on breadboard — *Owner: Nakul / Soumik*
-- [ ] Integrate R307 `<1s` UART matching + 4×4 keypad + 16×2 LCD UI + 4-digit walk-in PIN fallback — *Owner: Nakul / Raj*
-- [ ] Implement ESP32 NVS ping-pong atomic counter with CRC-32 + `R_merchant` anti-replay check — *Owner: Raj*
-
-### Week 3 (20–26 Dec): Bank Sync & 30% Evidence Benchmarks
-- [ ] Build `src/sync_server/bank_sync_server.py` (Merkle root verification + live dashboard) — *Owner: Raj*
-- [ ] Run **Distance Test** (20 chirps each at 5 cm, 15 cm, 30 cm) & log results — *Owner: Soumik / Nakul*
-- [ ] Run **75 dB Mandi Noise Stress Test** (Tier 1 vs Tier 2) & log results — *Owner: Soumik / Nakul*
-- [ ] Run **Replay Attack Test** (10 recorded playback attempts -> verify 10/10 rejected) — *Owner: Soumik / Nakul*
-- [ ] Run **Power-Cut Torn-Write Test** (5 mid-tx USB disconnects -> verify NVS integrity) — *Owner: Nakul / Raj*
-
-### Week 4 (27 Dec – 4 Jan): Enclosure, Video & Submission
-- [ ] Build 5–8 cm top acoustic alignment cradle enclosure + power bank setup — *Owner: Laksh / Soumik*
-- [ ] Shoot & edit 3–5 min Stage 2 demo video (walkthrough + Airplane Mode pay + Replay reject + Bank sync) — *Owner: Laksh (with All)*
-- [ ] Verify YouTube Unlisted / Drive link in Incognito window — *Owner: Laksh*
-- [ ] Compile 6–10 slide Stage 2 Evidence PDF & submit on SciX before **5 Jan 2027** — *Owner: Laksh (with All)*
+### Hardware Track — Nakul & Soumik
+- [ ] **Nakul:** Procure ₹1,929 BOM components and verify headers/cables (ESP32, R307, I2C LCD, MAX9814, Keypad, LEDs, Buzzer).
+- [ ] **Nakul:** Wire R307 (`GPIO 16/17`), 16×2 I2C LCD (`GPIO 21/22`), 4×4 Keypad, Buzzer & Red/Green LEDs on breadboard.
+- [ ] **Soumik:** Wire & calibrate MAX9814 AGC mic (`GPIO 34`, 3.3V) and build the **5–8 cm top acoustic alignment cradle enclosure**.
+- [ ] **Soumik:** Test `dhvanipay_phone_sender.html` in Airplane Mode across smartphone (`18.5/19.5 kHz`) and keypad phone (`3.2/4.0 kHz`) speakers.
+- [ ] **Nakul:** Run & document **Replay Attack Test** (10 recorded playbacks -> 10/10 rejected) & **Power-Cut Test** (5 mid-tx USB pulls -> NVS intact).
+- [ ] **Soumik:** Run & log **Distance Test** (`5 / 15 / 30 cm`) & **75 dB Mandi Noise Test** (CSV logs) + record the **3–5 min live hardware demo video**.
 
 ---
 
 ## 4. Known Issues & Blockers Log
 
-*(Update this table whenever you hit a hardware/software bug!)*
-
 | ID | Component | Issue / Observation | Owner | Status |
 |---|---|---|---|---|
-| `ISS-01` | Hardware Procurement | Awaiting delivery of ESP32, R307, MAX9814, LCD, and Keypad. | Nakul / Laksh | **Open** |
+| `ISS-01` | Hardware Procurement | Awaiting delivery of ESP32, R307, MAX9814, LCD, and Keypad. | Nakul / Soumik | **Open** |
 | `ISS-02` | Feature Phone Audio | Basic RTOS phones roll off above 8–12 kHz; requires testing Tier 2 (`3.2/4.0 kHz`) on actual keypad hardware. | Soumik | **To Test** |
-| `ISS-03` | ESP32 ADC2 Conflict | Wi-Fi disables ADC2; MAX9814 mic **must** remain on `GPIO 34` (ADC1). | Raj | **Mitigated in Pinout** |
+| `ISS-03` | ESP32 ADC2 Conflict | Wi-Fi disables ADC2; MAX9814 mic **must** remain on `GPIO 34` (ADC1). | Raj / Nakul | **Mitigated in Pinout** |

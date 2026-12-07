@@ -1,5 +1,6 @@
 # `src/firmware/` — ESP32 Micro-POS Firmware
-**Owner:** Raj Patil (Firmware) & Nakul Yawalkar (Wiring/Testing)
+**Owners (Software):** Raj Patil (DSP & Security) & Laksh Kachure (UI, Peripherals & Sync)  
+**Hardware Verification:** Nakul Yawalkar & Soumik Das
 
 ## What Has Been Done
 - [x] Defined conflict-free ESP32 38-pin GPIO mapping (MAX9814 on ADC1 `GPIO 34`, R307 on UART2 `GPIO 16/17`, LCD on I2C `GPIO 21/22`).
