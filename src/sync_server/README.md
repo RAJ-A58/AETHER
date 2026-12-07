@@ -1,5 +1,5 @@
 # `src/sync_server/` — Local Bank / RBI e₹ Batch Sync Server
-**Owner:** Soumik Das
+**Owner:** Raj Patil (with Nakul Yawalkar for ESP32 Wi-Fi integration)
 
 ## What Has Been Done
 - [x] Defined `<2 KB` Merkle root batch sync payload and cross-merchant double-spend clawback logic.

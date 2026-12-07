@@ -65,7 +65,7 @@ Scix_Hackathon/
 ---
 
 ## 5. Team DEADCODE (VNIT Nagpur)
-* **Raj Patil** — Embedded Firmware, Security & Audio DSP
-* **Nakul Yawalkar** — Hardware Integration & System Architecture
-* **Soumik Das** — Cryptographic Framing & Batch Reconciliation
-* **Laksh Kachure** — Circuit Assembly, Power Design & Acoustic Cradle
+* **Raj Patil** — Software Lead (ESP32 Goertzel DSP, NVS Anti-Replay & Bank Sync Server)
+* **Nakul Yawalkar** — Hardware + Software Bridge (Circuit Wiring, R307/LCD/Keypad Integration & Debugging)
+* **Soumik Das** — Hardware & Acoustic Testing (Bench Assembly, Distance/Noise/Replay Benchmarks)
+* **Laksh Kachure** — Enclosure, Docs & Submission (5–8 cm Acoustic Cradle, Stage 2 PDF & Demo Video)

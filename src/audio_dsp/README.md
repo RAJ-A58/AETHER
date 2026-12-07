@@ -1,5 +1,5 @@
 # `src/audio_dsp/` — Phone Acoustic Sender & Signal Tools
-**Owner:** Soumik Das
+**Owner:** Raj Patil (Sender Code) & Soumik Das (Phone/Speaker Bench Testing)
 
 ## What Has Been Done
 - [x] Built [`dhvanipay_phone_sender.html`](dhvanipay_phone_sender.html) — zero-install offline Web Audio API sender that works in Airplane Mode.
