@@ -43,3 +43,10 @@ venv/
 *.log
 .DS_Store
 Thumbs.db
+
+
+
+# ESP32 PlatformIO build artifacts & local secrets
+src/firmware/.pio/
+src/firmware/.vscode/
+src/firmware/include/secrets.h
