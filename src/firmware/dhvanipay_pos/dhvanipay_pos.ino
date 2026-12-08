@@ -99,6 +99,8 @@ uint8_t  spentRingIdx = 0;
 // Cross-core audio capture shared state
 volatile bool listenActive = false;
 volatile bool packetReady  = false;
+volatile uint32_t lastDecodeMs = 0;
+char lastBandUsed[12] = "NONE";
 uint8_t decodedPacket[7]; // [0xAA][AMT][SEQ_H][SEQ_L][CHAL_H][CHAL_L][CRC8]
 
 // ===================== HELPER FUNCTIONS =======================
@@ -181,7 +183,7 @@ float goertzelMagSq(const int16_t* samples, int N, float targetFreq) {
   return q1 * q1 + q2 * q2 - q1 * q2 * coeff;
 }
 
-int readBitFromAudioWindow() {
+int readBitFromAudioWindow(float* outPeakPower = nullptr, bool* outIsTier1 = nullptr) {
   static int16_t buf[SAMPLES_PER_BIT];
   uint32_t periodUs = 1000000UL / SAMPLE_RATE_HZ;
   uint32_t nextT = micros();
@@ -197,8 +199,33 @@ int readBitFromAudioWindow() {
 
   float maxT1 = max(pT1_0, pT1_1);
   float maxT2 = max(pT2_0, pT2_1);
+  if (outPeakPower) *outPeakPower = max(maxT1, maxT2);
+  if (outIsTier1)   *outIsTier1   = (maxT1 >= maxT2);
   if (maxT1 >= maxT2) return (pT1_1 > pT1_0) ? 1 : 0;
   return (pT2_1 > pT2_0) ? 1 : 0;
+}
+
+bool waitForAcousticEnergy(uint32_t timeoutMs) {
+  // Sample 5 ms bursts (220 samples) to lock onto the start of a chirp above noise
+  const int probeN = 220;
+  static int16_t probe[probeN];
+  uint32_t periodUs = 1000000UL / SAMPLE_RATE_HZ;
+  uint32_t startMs = millis();
+
+  while (listenActive && (millis() - startMs < timeoutMs)) {
+    uint32_t nextT = micros();
+    for (int i = 0; i < probeN; i++) {
+      while ((int32_t)(micros() - nextT) < 0) {}
+      nextT += periodUs;
+      probe[i] = (int16_t)analogRead(MIC_ADC_PIN) - 2048;
+    }
+    float e = max(
+      max(goertzelMagSq(probe, probeN, F_T1_0), goertzelMagSq(probe, probeN, F_T1_1)),
+      max(goertzelMagSq(probe, probeN, F_T2_0), goertzelMagSq(probe, probeN, F_T2_1))
+    );
+    if (e > 5.0e6f) return true; // Signal above ambient noise floor
+  }
+  return false;
 }
 
 void audioDspTask(void* param) {
@@ -208,12 +235,22 @@ void audioDspTask(void* param) {
       continue;
     }
 
+    if (!waitForAcousticEnergy(4000)) {
+      vTaskDelay(pdMS_TO_TICKS(10));
+      continue;
+    }
+
+    uint32_t decodeStartMs = millis();
     // Wait for 1010 preamble + 0xAA sync byte via sliding shift register
     uint16_t shiftReg = 0;
     uint32_t startMs = millis();
     bool synced = false;
-    while (listenActive && (millis() - startMs < 4000)) {
-      int bit = readBitFromAudioWindow();
+    bool tier1Detected = true;
+    while (listenActive && (millis() - startMs < 2500)) {
+      float peak = 0;
+      bool isT1 = true;
+      int bit = readBitFromAudioWindow(&peak, &isT1);
+      tier1Detected = isT1;
       shiftReg = ((shiftReg << 1) | bit) & 0x0FFF;
       if (shiftReg == 0xAAA) { // 4-bit preamble 1010 + 0xAA
         synced = true;
@@ -236,9 +273,15 @@ void audioDspTask(void* param) {
     }
 
     uint8_t calcCrc = computeCRC8(&decodedPacket[1], 5);
+    lastDecodeMs = millis() - decodeStartMs;
+    strcpy(lastBandUsed, tier1Detected ? "T1_18.5k" : "T2_3.2k");
+
     if (calcCrc == decodedPacket[6]) {
       packetReady = true;
       listenActive = false;
+    } else {
+      Serial.printf("EVIDENCE_CSV,%lu,0,%s,%lu,0,CRC_FAIL\n",
+                    (unsigned long)seqMerchant, lastBandUsed, (unsigned long)lastDecodeMs);
     }
   }
 }
@@ -327,6 +370,12 @@ void saveStateNVS() {
   nvs.begin("dhvanipay", false);
   nvs.putUInt("seqMerch", seqMerchant);
   nvs.putUInt("bal", merchantBalance);
+  nvs.putUChar("bCount", batchCount);
+  if (batchCount > 0) {
+    nvs.putBytes("batch", batchReceipts, batchCount * sizeof(OfflineReceipt));
+  }
+  nvs.putUChar("sIdx", spentRingIdx);
+  nvs.putBytes("spent", spentSeqRing, sizeof(spentSeqRing));
   nvs.end();
 }
 
@@ -334,7 +383,55 @@ void loadStateNVS() {
   nvs.begin("dhvanipay", true);
   seqMerchant     = nvs.getUInt("seqMerch", 0);
   merchantBalance = nvs.getUInt("bal", 0);
+  batchCount      = nvs.getUChar("bCount", 0);
+  if (batchCount > MAX_BATCH_RECEIPTS) batchCount = 0;
+  if (batchCount > 0) {
+    nvs.getBytes("batch", batchReceipts, batchCount * sizeof(OfflineReceipt));
+  }
+  spentRingIdx    = nvs.getUChar("sIdx", 0) % SPENT_RING_SIZE;
+  if (nvs.isKey("spent")) {
+    nvs.getBytes("spent", spentSeqRing, sizeof(spentSeqRing));
+  }
   nvs.end();
+}
+
+void enrollFingerprint() {
+#if MOCK_SIM_MODE
+  lcdShow("Enroll Mock OK", "ID #12 Ready");
+  feedbackSuccess();
+  return;
+#else
+  finger.getTemplateCount();
+  uint16_t id = finger.templateCount + 1;
+  if (id > 999) id = 1;
+  char l0[17];
+  snprintf(l0, sizeof(l0), "Enroll ID #%u", id);
+  lcdShow(l0, "Place Thumb...");
+
+  uint32_t t0 = millis();
+  while (finger.getImage() != FINGERPRINT_OK) {
+    if (millis() - t0 > 12000 || keypad.getKey() == 'C') { lcdShow("Enroll Timeout", ""); delay(1000); return; }
+    delay(40);
+  }
+  if (finger.image2Tz(1) != FINGERPRINT_OK) { lcdShow("Scan 1 Failed", ""); feedbackError(); return; }
+
+  lcdShow("Remove Thumb...", "");
+  delay(1500);
+  lcdShow(l0, "Place Again...");
+  t0 = millis();
+  while (finger.getImage() != FINGERPRINT_OK) {
+    if (millis() - t0 > 12000) { lcdShow("Enroll Timeout", ""); delay(1000); return; }
+    delay(40);
+  }
+  if (finger.image2Tz(2) != FINGERPRINT_OK || finger.createModel() != FINGERPRINT_OK || finger.storeModel(id) != FINGERPRINT_OK) {
+    lcdShow("Enroll Failed!", "Try Again");
+    feedbackError();
+    return;
+  }
+  snprintf(l0, sizeof(l0), "Saved ID #%u!", id);
+  lcdShow(l0, "Ready to Pay");
+  feedbackSuccess();
+#endif
 }
 
 // ===================== BIOMETRIC / PIN AUTH ===================
@@ -433,6 +530,7 @@ void performBatchSync() {
 
   if (code == 200) {
     batchCount = 0;
+    saveStateNVS();
     lcdShow("BANK SYNC OK!", "Ledger Settled");
     feedbackSuccess();
   } else {
@@ -487,6 +585,11 @@ void loop() {
     char l1[17];
     snprintf(l1, sizeof(l1), "Bal: Rs.%lu", (unsigned long)merchantBalance);
     lcdShow("DhvaniPay READY", l1);
+  } else if (k == 'D' && amtStr.length() == 0) {
+    enrollFingerprint();
+    char l1[17];
+    snprintf(l1, sizeof(l1), "Bal: Rs.%lu", (unsigned long)merchantBalance);
+    lcdShow("DhvaniPay READY", l1);
   } else if (k == '*' && amtStr.length() > 0) {
     uint16_t amt = (uint16_t)amtStr.toInt();
     amtStr = "";
@@ -529,6 +632,8 @@ void loop() {
     listenActive = false;
 
     if (!packetReady) {
+      Serial.printf("EVIDENCE_CSV,%lu,%u,NONE,6000,0,TIMEOUT\n",
+                    (unsigned long)seqMerchant, amt);
       lcdShow("Timeout! No", "Chirp Detected");
       feedbackError();
       return;
@@ -539,6 +644,8 @@ void loop() {
     uint16_t pktChal = ((uint16_t)decodedPacket[4] << 8) | decodedPacket[5];
 
     if (pktChal != rMerch || pktAmt != amt || isSeqAlreadySpent(pktSeq)) {
+      Serial.printf("EVIDENCE_CSV,%lu,%u,%s,%lu,1,REPLAY_OR_MISMATCH\n",
+                    (unsigned long)seqMerchant, amt, lastBandUsed, (unsigned long)lastDecodeMs);
       lcdShow("ERR: REPLAY /", "INVALID TOKEN!");
       feedbackError();
       return;
@@ -548,7 +655,6 @@ void loop() {
     recordSpentSeq(pktSeq);
     seqMerchant++;
     merchantBalance += amt;
-    saveStateNVS();
 
     if (batchCount < MAX_BATCH_RECEIPTS) {
       OfflineReceipt& r = batchReceipts[batchCount++];
@@ -559,6 +665,10 @@ void loop() {
       strncpy(r.authType, authType, sizeof(r.authType));
       strncpy(r.challenge, chalHex, sizeof(r.challenge));
     }
+    saveStateNVS();
+
+    Serial.printf("EVIDENCE_CSV,%lu,%u,%s,%lu,1,SUCCESS\n",
+                  (unsigned long)seqMerchant, amt, lastBandUsed, (unsigned long)lastDecodeMs);
 
     snprintf(l0, sizeof(l0), "Rs.%u RECEIVED!", amt);
     snprintf(l1, sizeof(l1), "OFFLINE OK #%lu", (unsigned long)seqMerchant);

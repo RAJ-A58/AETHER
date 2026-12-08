@@ -23,7 +23,7 @@
 - [x] **Module A Built:** Offline Airplane-Mode BFSK + CRC-8 phone sender (`src/audio_dsp/dhvanipay_phone_sender.html`).
 - [x] **Module E Built & Verified:** Local Bank Merkle Batch Sync server & fraud monitor (`src/sync_server/bank_sync_server.py`, all 3 automated tests passing).
 - [x] **ESP32 Pinout Updated (`8aada90`):** Laksh updated `GPIO 25` (DAC sine-wave output) & `GPIO 18` (Keypad `C1`).
-- [x] **Module B/C/D Firmware Written & Compile-Verified:** Dual-core ESP32 receiver firmware (`src/firmware/dhvanipay_pos/dhvanipay_pos.ino`) synced to Laksh's pinout — compiled with 0 errors (`esp32:esp32:esp32`, 86% flash, 17% RAM).
+- [x] **Module B/C/D Firmware Written & Compile-Verified:** Dual-core ESP32 receiver firmware (`src/firmware/dhvanipay_pos/dhvanipay_pos.ino`) with full NVS receipt/replay persistence, `'D'`-key R307 enrollment, energy-triggered Goertzel alignment, and `[EVIDENCE_CSV]` Serial logging — compiled with 0 errors (`esp32:esp32:esp32`, 86% flash, 17% RAM).
 
 ---
 
