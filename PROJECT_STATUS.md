@@ -21,6 +21,7 @@
 - [x] **Repository Cleaned:** Focused 100% on DhvaniPay prototype (`docs/` and `src/`).
 - [x] **Hardware Wiring Guide:** Conflict-free ESP32 38-pin GPIO map written (`docs/STAGE2_HARDWARE_AND_BUILD_GUIDE.md`).
 - [x] **Module A Built:** Offline Airplane-Mode BFSK + CRC-8 phone sender (`src/audio_dsp/dhvanipay_phone_sender.html`).
+- [x] **Module E Built & Verified:** Local Bank Merkle Batch Sync server & fraud monitor (`src/sync_server/bank_sync_server.py`, all 3 automated tests passing).
 
 ---
 
@@ -30,7 +31,7 @@
 - [ ] **Raj:** Implement ESP32 Core 1 `44.1 kHz` ADC1 (`GPIO 34`) sampling + 4-frequency Goertzel decoder + `CRC-8` verification.
 - [ ] **Raj:** Implement `R_merchant` challenge lock + spent-sequence ring buffer + wear-leveled NVS ping-pong atomic counter (`CRC-32`).
 - [ ] **Laksh:** Implement ESP32 Core 0 peripheral drivers (16×2 I2C LCD menus, 4×4 Keypad amount/PIN, R307 `<1s` UART match, Buzzer/LEDs) + `#` Wi-Fi SHA-256 Merkle sync.
-- [ ] **Laksh:** Build `src/sync_server/bank_sync_server.py` (Merkle proof verifier + live merchant balance & double-spend alert web UI).
+- [x] **Laksh (with Raj):** Build `src/sync_server/bank_sync_server.py` (Merkle proof verifier + live merchant balance & double-spend alert web UI — tested via `test_sync_flow.py`).
 - [ ] **Laksh (+ Raj):** Compile final 6–10 slide Stage 2 Evidence PDF using hardware photos, CSV tables, and serial logs.
 
 ### Hardware Track — Nakul & Soumik
