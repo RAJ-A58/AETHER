@@ -3,17 +3,17 @@
 **Hardware Verification:** Nakul Yawalkar & Soumik Das
 
 ## What Has Been Done
-- [x] Defined conflict-free ESP32 38-pin GPIO mapping (MAX9814 on ADC1 `GPIO 34`, R307 on UART2 `GPIO 16/17`, LCD on I2C `GPIO 21/22`).
-- [x] Designed dual-core FreeRTOS split (Core 1: 44.1 kHz Goertzel DSP; Core 0: UI, R307, NVS, Wi-Fi sync).
+- [x] Defined conflict-free ESP32 38-pin GPIO mapping (updated per commit `8aada90`: `GPIO 25` DAC Audio Out, `GPIO 18` Keypad `C1`).
+- [x] Built [`dhvanipay_pos.ino`](dhvanipay_pos.ino) — complete dual-core FreeRTOS ESP32 firmware:
+  - **Core 1:** `44.1 kHz` ADC1 (`GPIO 34`) sampling + 4-frequency Goertzel decoder (`18.5/19.5 kHz` & `3.2/4.0 kHz`) + `CRC-8 (0x07)` verification.
+  - **Core 0:** `4×4 Keypad` amount/PIN entry, `16×2 I2C LCD` UI, `R307` UART2 matching, `R_merchant` challenge + anti-replay ring buffer, `NVS` monotonic counter, `GPIO 25` DAC sine-wave feedback, and Wi-Fi SHA-256 Merkle batch sync to `bank_sync_server.py`.
 
-## What Is To Be Done
-- [ ] `dhvanipay_pos.ino` — Main dual-core ESP32 firmware:
-  - [ ] I2S-ADC DMA 44.1 kHz sampler + 4-frequency Goertzel decoder (`18.5/19.5 kHz` & `3.2/4.0 kHz`)
-  - [ ] `CRC-8 (0x07)` frame parser & `R_merchant` challenge verifier
-  - [ ] R307 UART biometric match + 4×4 keypad 4-digit PIN fallback
-  - [ ] ESP32 NVS ping-pong atomic counter with `CRC-32`
-  - [ ] Wi-Fi SHA-256 Merkle root batch sync (`#` key)
+## What Is To Be Done (Hardware Integration)
+- [ ] Flash `dhvanipay_pos.ino` onto the ESP32 38-Pin board once parts arrive.
+- [ ] Calibrate Goertzel detection threshold & phone cradle alignment (`5 cm / 15 cm / 30 cm`).
+- [ ] Enroll team thumbprints on R307 and test `#` Wi-Fi Merkle sync against `http://<LAPTOP_IP>:5055/api/sync`.
 
 ## Known Issues / Notes
-- **ADC2 + Wi-Fi Conflict:** Never move MAX9814 off ADC1 (`GPIO 34`), or Wi-Fi Merkle sync will break audio capture.
-- **Strapping Pins:** Avoid `GPIO 0, 2, 12, 15` for keypad/LCD to prevent boot failures.
+- **ADC2 + Wi-Fi Conflict:** MAX9814/MAX4466 mic **must** stay on `GPIO 34` (`ADC1`).
+- **DAC Sine Output (`GPIO 25`):** Supports both piezo buzzer and PAM8403 + mini speaker.
+- **Required Arduino Libraries:** `Adafruit Fingerprint Sensor Library`, `LiquidCrystal_I2C`, `Keypad`.
