@@ -39,8 +39,8 @@
 | | `SDA` | **`GPIO 21`** | Default ESP32 I2C SDA |
 | | `SCL` | **`GPIO 22`** | Default ESP32 I2C SCL |
 | **4×4 Keypad** | `R1, R2, R3, R4` | **`GPIO 13, 14, 27, 26`** | Safe digital GPIOs |
-| | `C1, C2, C3, C4` | **`GPIO 25, 33, 32, 4`** | Safe digital GPIOs |
-| **Buzzer & LEDs** | Active Buzzer `+` | **`GPIO 18`** | Confirmation / error beeps |
+| | `C1, C2, C3, C4` | **`GPIO 18, 33, 32, 4`** | Safe digital GPIOs |
+| **Buzzer & LEDs** | Active Buzzer `+` | **`GPIO 25`** | Confirmation / error beeps |
 | | Green LED (`+` via 220Ω) | **`GPIO 19`** | Payment Approved |
 | | Red LED (`+` via 220Ω) | **`GPIO 23`** | Replay / Error Rejected |
 
